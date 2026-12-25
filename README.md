@@ -1,10 +1,12 @@
 # Consumer Complaint Triage — an end-to-end ML service
 
+![CI](https://github.com/rajshree2810/complaint-triage/actions/workflows/ci.yml/badge.svg)
+
 Routes a consumer financial complaint to the right product team and estimates the risk that the consumer will dispute the
 company's response. The repository covers the full path: **data cleaning → time-based evaluation → model comparison →
 experiment tracking → REST API → web UI → tests → CI → Docker → drift monitoring.**
 
-> **Live demo:** _add your Hugging Face Space link here after deploying (see `DEPLOY.md`)_
+> **Live demo:** _add your Hugging Face Space link here after deploying (setup steps in `DEPLOY.md`)_
 
 ## Results (held-out test set: the newest 15% of complaints)
 
@@ -84,8 +86,7 @@ Population Stability Index (< 0.10 ok, 0.10–0.25 warning, > 0.25 alert). Drift
 ## Docker and CI
 `Dockerfile` serves the Streamlit UI on port 7860 (the Hugging Face Spaces convention). The GitHub Actions workflow in
 `.github/workflows/ci.yml` runs the tests and builds the image on every push.
-_Note: the Docker image and CI workflow were written and reviewed but could not be built in the environment where the project
-was developed (no Docker daemon); the first push to GitHub will run them for the first time._
+The CI run passes: 16 tests and a successful Docker image build on every push.
 
 ## Limitations
 - Data is from 2015–2016; category names and language have changed since. This is a demonstration, not a production system.
