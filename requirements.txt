@@ -1,8 +1,7 @@
-# Runtime dependencies for the UI (CPU only).
+# Runtime dependencies for scoring and tests (CPU only).
 # scikit-learn is pinned exactly: the saved model files load reliably only with the version that trained them.
 scikit-learn==1.9.1
 scipy==1.18.1
 numpy==2.5.3
 pandas==3.0.5
 joblib==1.6.0
-streamlit==1.69.0

@@ -45,15 +45,15 @@ CFPB complaints (Kaggle CSV)
         ├─ train_baseline.py    TF-IDF + logistic regression  → models/*.joblib   (MLflow logs)
         ├─ train_cnn.py         multi-task text CNN (PyTorch)  → models/text_cnn.pt (MLflow logs)
         └─ build_reference.py   reference stats for monitoring and risk bands
-   inference.py  ── app/streamlit_app.py (UI: triage · model card · monitoring)
+   inference.py  scoring + prediction log (log_prediction)
    monitor.py    PSI drift on text length and product mix, from logged predictions
 ```
 
-## Two ways to run it
-| Version | Where | Notes |
+## What is in the repo
+| Part | Where | Notes |
 |---|---|---|
 | **Browser demo** | `docs/` → GitHub Pages | The same model exported to JSON and scored in JavaScript. Parity-tested against Python on 150 held-out complaints (CI step `node tests/web_parity.js`). Text never leaves the browser. |
-| **Streamlit app** | `app/streamlit_app.py` | Run locally. Triage, model card and monitoring tabs. |
+| **Python package** | `src/triage/` | Training, evaluation, scoring and drift-check code, covered by the tests. |
 
 ## Quick start
 
@@ -71,16 +71,16 @@ python -m src.triage.export_web      # refresh docs/model.json for the browser d
 node tests/web_parity.js             # check JS and Python models agree
 
 pytest -q                            # tests
-streamlit run app/streamlit_app.py              # UI       → http://localhost:8501
 mlflow ui --backend-store-uri sqlite:///mlflow.db   # compare experiment runs
 ```
 
-The trained baseline models are committed in `models/`, so the UI and tests run without retraining.
+The trained baseline models are committed in `models/`, so the tests run without retraining.
 
 ## Monitoring
-Every prediction is logged (hash, length, predicted class, confidence, latency — never the complaint text). the Streamlit
-app's Monitoring tab compares the live text-length and product-mix distributions with the training data using the
-Population Stability Index (< 0.10 ok, 0.10–0.25 warning, > 0.25 alert). Drift is reported only after 100 logged predictions.
+`src/triage/monitor.py` compares the text-length and product-mix distributions of logged predictions (written by
+`log_prediction`: hash, length, class, confidence, latency, never the complaint text) with the training data using the
+Population Stability Index (< 0.10 ok, 0.10–0.25 warning, > 0.25 alert). It reports only after 100 logged predictions.
+Run it with `python -m src.triage.monitor`. It is tested on synthetic logs and is not wired to the browser demo.
 
 ## CI
 The GitHub Actions workflow in `.github/workflows/ci.yml` runs the tests and the JavaScript-vs-Python parity check on every push.
@@ -88,7 +88,7 @@ The GitHub Actions workflow in `.github/workflows/ci.yml` runs the tests and the
 ## Limitations
 - Data is from 2015–2016; category names and language have changed since. This is a demonstration, not a production system.
 - The "consumer disputed" label no longer appears in newer CFPB exports, so the dispute model cannot be refreshed with new data.
-- The browser demo does not log predictions; monitoring works only in the locally run Streamlit app.
+- The browser demo does not log predictions, so the drift check has no live input; it is tested on synthetic logs only.
 
 ## Possible next steps
 Add calibrated probabilities, test a sentence-embedding model, add an active-learning review queue for low-confidence

@@ -12,7 +12,7 @@ After removing very short and duplicate texts: train 45,529 / validation 9,770 /
 is the newest period.
 
 **Intended use.** A portfolio demonstration of a triage service: suggest a routing category and flag complaints for human review.
-It is not a decision system. Predictions below 50% confidence are marked for human review in the UI.
+It is not a decision system. Predictions below 50% confidence should be routed to human review.
 
 **Known limitations.**
 - The data is from 2015–2016. Product category names have since changed, and complaint language has shifted.
