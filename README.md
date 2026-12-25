@@ -50,6 +50,13 @@ CFPB complaints (Kaggle CSV)
    monitor.py    PSI drift on text length and product mix, from logged predictions
 ```
 
+## Three ways to run it
+| Version | Where | Notes |
+|---|---|---|
+| **Browser demo** | `docs/` → GitHub Pages | The same model exported to JSON and scored in JavaScript. Parity-tested against Python on 150 held-out complaints (CI step `node tests/web_parity.js`). Text never leaves the browser. |
+| **REST API** | `src/triage/api.py` | FastAPI with validation, health check and drift endpoint. |
+| **Streamlit app** | `app/streamlit_app.py` + `Dockerfile` | Triage, model card and monitoring tabs. |
+
 ## Quick start
 
 ```bash
@@ -62,6 +69,8 @@ python -m src.triage.train_baseline  # ~2 min on CPU; logs to MLflow (sqlite)
 python -m src.triage.train_cnn       # ~20 min on 2 CPU cores
 python -m src.triage.build_reference
 python -m src.triage.report          # figures
+python -m src.triage.export_web      # refresh docs/model.json for the browser demo
+node tests/web_parity.js             # check JS and Python models agree
 
 pytest -q                            # 16 tests
 uvicorn src.triage.api:app --port 8000          # REST API  → http://localhost:8000/docs

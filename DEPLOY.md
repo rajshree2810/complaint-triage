@@ -1,4 +1,7 @@
-# Putting the project online (GitHub + Hugging Face Spaces) — about 20 minutes
+# Putting the project online
+
+The browser demo is already live on GitHub Pages (Settings → Pages → Deploy from branch `main`, folder `/docs`).
+The sections below are optional: they put the Python/Streamlit version on Hugging Face Spaces as well.
 
 ## 1. GitHub
 1. On github.com click **New repository**. Name it `complaint-triage`, keep it **Public**, do not add a README (the project has one).
