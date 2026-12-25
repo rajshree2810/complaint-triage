@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Complaint Triage – live demo</title>
+<meta name="description" content="Routes a consumer financial complaint to a product category and estimates dispute risk. Runs entirely in your browser.">
+<style>
+  :root { --ink:#1f2933; --muted:#5f6c7b; --line:#dfe3e8; --bg:#f6f7f9; --card:#fff; --accent:#1d4ed8; --accent-soft:#e8eefc; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color:var(--ink); background:var(--bg); line-height:1.5; }
+  header { background:#fff; border-bottom:1px solid var(--line); }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+  header .wrap { padding-top: 28px; padding-bottom: 24px; }
+  h1 { margin:0 0 6px; font-size: 1.7rem; letter-spacing:-0.01em; }
+  header p { margin:0; color:var(--muted); max-width: 70ch; }
+  .links { margin-top:14px; display:flex; gap:14px; flex-wrap:wrap; font-size:.92rem; }
+  a { color: var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+  main { padding: 24px 0 48px; }
+  .grid { display:grid; grid-template-columns: 1.25fr 1fr; gap:20px; }
+  @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px; }
+  h2 { margin:0 0 10px; font-size:1.05rem; }
+  textarea { width:100%; min-height: 230px; padding:12px; border:1px solid var(--line); border-radius:8px; font: inherit; resize: vertical; }
+  textarea:focus { outline:2px solid var(--accent-soft); border-color: var(--accent); }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:10px; }
+  button { font: inherit; border-radius:8px; padding:9px 16px; border:1px solid var(--line); background:#fff; cursor:pointer; }
+  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); font-weight:600; }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  select { font: inherit; padding:8px; border:1px solid var(--line); border-radius:8px; background:#fff; max-width: 100%; }
+  .status { color:var(--muted); font-size:.88rem; }
+  .big { font-size:1.5rem; font-weight:700; margin:2px 0; }
+  .sub { color:var(--muted); font-size:.9rem; }
+  .bar { display:flex; align-items:center; gap:8px; margin:6px 0; font-size:.9rem; }
+  .bar .name { width: 150px; flex:none; } .bar .track { flex:1; background:#eef1f5; border-radius:4px; height:10px; overflow:hidden; }
+  .bar .fill { height:100%; background:var(--accent); } .bar .pct { width:44px; text-align:right; color:var(--muted); }
+  .pill { display:inline-block; padding:2px 10px; border-radius:999px; font-weight:600; font-size:.9rem; }
+  .low { background:#e3f6e8; color:#1b6b34; } .medium { background:#fff1d6; color:#8a5a00; } .high { background:#fde4e4; color:#a12626; }
+  .term { display:inline-block; background:var(--accent-soft); color:#1e3a8a; border-radius:6px; padding:1px 8px; margin:2px 4px 2px 0; font-size:.88rem; }
+  .warn { background:#fff7e0; border:1px solid #f3d98a; border-radius:8px; padding:8px 10px; font-size:.9rem; margin-top:10px; }
+  table { width:100%; border-collapse: collapse; font-size:.9rem; } th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-weight:600; } td.num, th.num { text-align:right; }
+  .note { color:var(--muted); font-size:.85rem; margin-top:8px; }
+  footer { color:var(--muted); font-size:.85rem; padding: 0 0 36px; }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Consumer Complaint Triage</h1>
+    <p>Paste a consumer financial complaint. The model suggests which product team should handle it and estimates how likely
+       the consumer is to dispute the company's response. Everything runs in your browser; your text is never sent anywhere.</p>
+    <div class="links">
+      <a href="https://github.com/rajshree2810/complaint-triage">Source code on GitHub</a>
+      <a href="https://github.com/rajshree2810/complaint-triage#results-held-out-test-set-the-newest-15-of-complaints">Results and write-up</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="grid">
+    <section class="card">
+      <h2>Complaint text</h2>
+      <textarea id="text" placeholder="Paste a complaint here, or load an example below…" spellcheck="false"></textarea>
+      <div class="row">
+        <button id="run" class="primary" disabled>Triage</button>
+        <select id="examples" aria-label="Load an example complaint"><option value="">Load an example…</option></select>
+        <span id="status" class="status">Loading model (about 7 MB)…</span>
+      </div>
+    </section>
+
+    <section class="card" id="result" aria-live="polite">
+      <h2>Prediction</h2>
+      <div id="empty" class="sub">Results will appear here.</div>
+      <div id="out" class="hidden">
+        <div class="sub">Predicted product</div>
+        <div class="big" id="product"></div>
+        <div class="sub" id="conf"></div>
+        <div style="margin-top:14px" class="sub">Top 3 categories</div>
+        <div id="bars"></div>
+        <div style="margin-top:14px"><span class="sub">Dispute risk </span><span id="risk" class="pill"></span>
+          <div class="sub" id="riskNote"></div></div>
+        <div style="margin-top:14px" class="sub">Words that pushed the prediction</div>
+        <div id="terms"></div>
+        <div id="lowconf" class="warn hidden">Low confidence: a person should check where this complaint is routed.</div>
+        <div class="note" id="meta"></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:20px">
+    <h2>How well does it work?</h2>
+    <table>
+      <thead><tr><th>Model</th><th class="num">Accuracy</th><th class="num">Macro F1</th><th class="num">Dispute PR-AUC</th><th class="num">ms / complaint</th></tr></thead>
+      <tbody>
+        <tr><td><b>TF-IDF + logistic regression</b> (this demo)</td><td class="num">0.853</td><td class="num">0.716</td><td class="num">0.313</td><td class="num">0.19</td></tr>
+        <tr><td>Text CNN trained from scratch (PyTorch)</td><td class="num">0.821</td><td class="num">0.687</td><td class="num">0.289</td><td class="num">0.84</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Measured on the newest 15% of 65,160 public CFPB complaints (2015–2016), after splitting by date so the model never sees the future.
+      The simpler model beat the neural network and ran about 4× faster. Dispute risk is a weak signal (the base rate is 0.221), so treat it as a hint, not a decision.
+      This is a portfolio demonstration on historical data, not a production system.</p>
+  </section>
+</main>
+
+<footer class="wrap">
+  Data: CFPB Consumer Complaint Database (public). The in-browser model gives the same predictions as the Python service
+  (checked on 150 held-out complaints). A FastAPI service and a Streamlit app are also in the repository.
+</footer>
+
+<script src="triage.js"></script>
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  let model = null;
+
+  async function init() {
+    try {
+      const [mRes, eRes] = await Promise.all([fetch("model.json"), fetch("examples.json")]);
+      if (!mRes.ok) throw new Error("model file not found");
+      model = Triage.loadModel(await mRes.json());
+      const examples = eRes.ok ? await eRes.json() : [];
+      examples.forEach((e, i) => {
+        const o = document.createElement("option");
+        o.value = i; o.textContent = e.label; $("examples").appendChild(o);
+      });
+      $("examples").addEventListener("change", (ev) => {
+        if (ev.target.value !== "") { $("text").value = examples[ev.target.value].text; update(); run(); }
+      });
+      $("status").textContent = "Model ready";
+      update();
+    } catch (err) {
+      $("status").textContent = "Could not load the model: " + err.message;
+    }
+  }
+
+  function update() { $("run").disabled = !model || $("text").value.trim().length < 20; }
+
+  function run() {
+    const text = $("text").value;
+    if (!model || text.trim().length < 20) return;
+    const r = Triage.predict(model, text);
+    $("empty").classList.add("hidden"); $("out").classList.remove("hidden");
+    $("product").textContent = r.product;
+    $("conf").textContent = Math.round(r.confidence * 100) + "% confidence";
+    $("bars").innerHTML = r.top.map((t) =>
+      `<div class="bar"><span class="name">${t.product}</span><span class="track"><span class="fill" style="display:block;width:${(t.prob * 100).toFixed(1)}%"></span></span><span class="pct">${Math.round(t.prob * 100)}%</span></div>`).join("");
+    const risk = $("risk"); risk.textContent = r.disputeRisk; risk.className = "pill " + r.disputeRisk;
+    $("riskNote").textContent = "Higher than " + Math.round(r.disputePercentile * 100) + "% of validation complaints";
+    $("terms").innerHTML = r.keyTerms.length ? r.keyTerms.map((t) => `<span class="term">${t.replace(/</g, "&lt;")}</span>`).join("") : '<span class="sub">none</span>';
+    $("lowconf").classList.toggle("hidden", r.confidence >= 0.5);
+    $("meta").textContent = r.nWords + " words · " + r.latencyMs.toFixed(1) + " ms in your browser";
+  }
+
+  $("text").addEventListener("input", update);
+  $("run").addEventListener("click", run);
+  init();
+})();
+</script>
+</body>
+</html>

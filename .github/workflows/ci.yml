@@ -20,5 +20,7 @@ jobs:
           pip install pytest==9.1.1 httpx==0.29.0
       - name: Run tests
         run: pytest -q
+      - name: Check the in-browser (JavaScript) model matches the Python model
+        run: node tests/web_parity.js
       - name: Build Docker image
         run: docker build -t complaint-triage .
