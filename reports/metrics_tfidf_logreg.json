@@ -1,0 +1,102 @@
+{
+  "model": "tfidf_logreg",
+  "product": {
+    "accuracy": 0.852651860866038,
+    "macro_f1": 0.715964159680352,
+    "weighted_f1": 0.8522960734737076
+  },
+  "dispute": {
+    "pr_auc": 0.31319182013308666,
+    "roc_auc": 0.625643800949137,
+    "base_rate": 0.22066727512422676
+  },
+  "ms_per_doc": 0.18823112799998398,
+  "chosen": {
+    "product_C": 5.0,
+    "dispute_C": 0.3
+  },
+  "n_train": 45529,
+  "n_val": 9770,
+  "n_test": 9861,
+  "per_class": {
+    "Bank account or service": {
+      "precision": 0.8210757409440176,
+      "recall": 0.8385650224215246,
+      "f1-score": 0.8297282307265669,
+      "support": 892.0
+    },
+    "Consumer Loan": {
+      "precision": 0.7155963302752294,
+      "recall": 0.6878306878306878,
+      "f1-score": 0.7014388489208633,
+      "support": 567.0
+    },
+    "Credit card": {
+      "precision": 0.8257918552036199,
+      "recall": 0.8449074074074074,
+      "f1-score": 0.8352402745995423,
+      "support": 1296.0
+    },
+    "Credit reporting": {
+      "precision": 0.858366935483871,
+      "recall": 0.8760288065843621,
+      "f1-score": 0.8671079429735234,
+      "support": 1944.0
+    },
+    "Debt collection": {
+      "precision": 0.8628861616589082,
+      "recall": 0.8281884646628757,
+      "f1-score": 0.845181347150259,
+      "support": 2462.0
+    },
+    "Money transfers": {
+      "precision": 0.691358024691358,
+      "recall": 0.7567567567567568,
+      "f1-score": 0.7225806451612903,
+      "support": 74.0
+    },
+    "Mortgage": {
+      "precision": 0.9347434743474348,
+      "recall": 0.9347434743474348,
+      "f1-score": 0.9347434743474348,
+      "support": 2222.0
+    },
+    "Other financial service": {
+      "precision": 0.2,
+      "recall": 0.06666666666666667,
+      "f1-score": 0.1,
+      "support": 15.0
+    },
+    "Payday loan": {
+      "precision": 0.45121951219512196,
+      "recall": 0.47435897435897434,
+      "f1-score": 0.4625,
+      "support": 78.0
+    },
+    "Prepaid card": {
+      "precision": 0.7123287671232876,
+      "recall": 0.8253968253968254,
+      "f1-score": 0.7647058823529411,
+      "support": 63.0
+    },
+    "Student loan": {
+      "precision": 0.7806691449814126,
+      "recall": 0.8467741935483871,
+      "f1-score": 0.8123791102514507,
+      "support": 248.0
+    },
+    "accuracy": 0.852651860866038,
+    "macro avg": {
+      "precision": 0.7140032679003874,
+      "recall": 0.725474298180173,
+      "f1-score": 0.715964159680352,
+      "support": 9861.0
+    },
+    "weighted avg": {
+      "precision": 0.8524792874129828,
+      "recall": 0.852651860866038,
+      "f1-score": 0.8522960734737076,
+      "support": 9861.0
+    }
+  }
+}

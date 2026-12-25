@@ -1,0 +1,10 @@
+2026/12/25 15:25:27 INFO mlflow.agent.hint: Load the `mlflow-trace-instrumentation` skill at /usr/local/lib/python3.13/site-packages/mlflow/assistant/skills/mlflow-trace-instrumentation/SKILL.md before writing any tracing code; it ships with this MLflow install. Set MLFLOW_DISABLE_AGENT_HINT=1 to silence this.
+epoch 1: loss 1.6878  val macro-F1 0.6165  val dispute PR-AUC 0.2854  (138s)
+epoch 2: loss 1.2055  val macro-F1 0.6806  val dispute PR-AUC 0.2971  (158s)
+epoch 3: loss 1.0350  val macro-F1 0.6949  val dispute PR-AUC 0.2991  (175s)
+epoch 4: loss 0.9039  val macro-F1 0.6963  val dispute PR-AUC 0.3236  (162s)
+epoch 5: loss 0.8161  val macro-F1 0.6938  val dispute PR-AUC 0.3185  (161s)
+epoch 6: loss 0.7440  val macro-F1 0.6875  val dispute PR-AUC 0.3172  (103s)
+epoch 7: loss 0.6834  val macro-F1 0.6925  val dispute PR-AUC 0.3161  (123s)
+epoch 8: loss 0.6432  val macro-F1 0.6856  val dispute PR-AUC 0.3126  (103s)
+{'product': {'accuracy': 0.8208092485549133, 'macro_f1': 0.6867151375183153, 'weighted_f1': 0.8216419991113102}, 'dispute': {'pr_auc': 0.28937786939019633, 'roc_auc': 0.5940670268188603, 'base_rate': 0.22066727512422676}, 'ms_per_doc': 0.8378787880001255, 'n_params': 2434572}

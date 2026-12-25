@@ -1,0 +1,12 @@
+,test_support,text_cnn,tfidf_logreg
+Bank account or service,892,0.798,0.83
+Consumer Loan,567,0.656,0.701
+Credit card,1296,0.796,0.835
+Credit reporting,1944,0.853,0.867
+Debt collection,2462,0.792,0.845
+Money transfers,74,0.626,0.723
+Mortgage,2222,0.927,0.935
+Other financial service,15,0.19,0.1
+Payday loan,78,0.362,0.462
+Prepaid card,63,0.779,0.765
+Student loan,248,0.774,0.812

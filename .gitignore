@@ -1,0 +1,13 @@
+# raw and processed data are large and public; download them again (see README)
+data/raw/
+data/processed/
+# experiment tracking and runtime logs
+mlflow.db
+mlruns/
+logs/
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.ipynb_checkpoints/
+.DS_Store
