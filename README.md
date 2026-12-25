@@ -4,9 +4,9 @@
 
 Routes a consumer financial complaint to the right product team and estimates the risk that the consumer will dispute the
 company's response. The repository covers the full path: **data cleaning → time-based evaluation → model comparison →
-experiment tracking → REST API → web UI → tests → CI → Docker → drift monitoring.**
+experiment tracking → web UI → tests → CI → drift monitoring.**
 
-> **Live demo:** _add your Hugging Face Space link here after deploying (setup steps in `DEPLOY.md`)_
+> **Live demo:** https://rajshree2810.github.io/complaint-triage/ (runs in your browser; nothing is sent to a server)
 
 ## Results (held-out test set: the newest 15% of complaints)
 
@@ -45,17 +45,15 @@ CFPB complaints (Kaggle CSV)
         ├─ train_baseline.py    TF-IDF + logistic regression  → models/*.joblib   (MLflow logs)
         ├─ train_cnn.py         multi-task text CNN (PyTorch)  → models/text_cnn.pt (MLflow logs)
         └─ build_reference.py   reference stats for monitoring and risk bands
-   inference.py  ── api.py (FastAPI: /predict /health /monitor)
-                 └─ app/streamlit_app.py (UI: triage · model card · monitoring)
+   inference.py  ── app/streamlit_app.py (UI: triage · model card · monitoring)
    monitor.py    PSI drift on text length and product mix, from logged predictions
 ```
 
-## Three ways to run it
+## Two ways to run it
 | Version | Where | Notes |
 |---|---|---|
 | **Browser demo** | `docs/` → GitHub Pages | The same model exported to JSON and scored in JavaScript. Parity-tested against Python on 150 held-out complaints (CI step `node tests/web_parity.js`). Text never leaves the browser. |
-| **REST API** | `src/triage/api.py` | FastAPI with validation, health check and drift endpoint. |
-| **Streamlit app** | `app/streamlit_app.py` + `Dockerfile` | Triage, model card and monitoring tabs. |
+| **Streamlit app** | `app/streamlit_app.py` | Run locally. Triage, model card and monitoring tabs. |
 
 ## Quick start
 
@@ -72,35 +70,25 @@ python -m src.triage.report          # figures
 python -m src.triage.export_web      # refresh docs/model.json for the browser demo
 node tests/web_parity.js             # check JS and Python models agree
 
-pytest -q                            # 16 tests
-uvicorn src.triage.api:app --port 8000          # REST API  → http://localhost:8000/docs
+pytest -q                            # tests
 streamlit run app/streamlit_app.py              # UI       → http://localhost:8501
 mlflow ui --backend-store-uri sqlite:///mlflow.db   # compare experiment runs
 ```
 
-The trained baseline models are committed in `models/`, so the API, UI and tests run without retraining.
-
-**API example**
-```bash
-curl -X POST localhost:8000/predict -H 'content-type: application/json' \
-  -d '{"text": "The servicer keeps losing my mortgage modification paperwork and is threatening foreclosure."}'
-```
-Returns the product, confidence, top-3 categories, the words that drove the prediction, a dispute-risk band and latency.
+The trained baseline models are committed in `models/`, so the UI and tests run without retraining.
 
 ## Monitoring
-Every prediction is logged (hash, length, predicted class, confidence, latency — never the complaint text). `GET /monitor`
-and the UI's Monitoring tab compare the live text-length and product-mix distributions with the training data using the
+Every prediction is logged (hash, length, predicted class, confidence, latency — never the complaint text). the Streamlit
+app's Monitoring tab compares the live text-length and product-mix distributions with the training data using the
 Population Stability Index (< 0.10 ok, 0.10–0.25 warning, > 0.25 alert). Drift is reported only after 100 logged predictions.
 
-## Docker and CI
-`Dockerfile` serves the Streamlit UI on port 7860 (the Hugging Face Spaces convention). The GitHub Actions workflow in
-`.github/workflows/ci.yml` runs the tests and builds the image on every push.
-The CI run passes: 16 tests and a successful Docker image build on every push.
+## CI
+The GitHub Actions workflow in `.github/workflows/ci.yml` runs the tests and the JavaScript-vs-Python parity check on every push.
 
 ## Limitations
 - Data is from 2015–2016; category names and language have changed since. This is a demonstration, not a production system.
 - The "consumer disputed" label no longer appears in newer CFPB exports, so the dispute model cannot be refreshed with new data.
-- The live demo runs on a free CPU tier and its prediction logs are not persistent across restarts.
+- The browser demo does not log predictions; monitoring works only in the locally run Streamlit app.
 
 ## Possible next steps
 Add calibrated probabilities, test a sentence-embedding model, add an active-learning review queue for low-confidence
